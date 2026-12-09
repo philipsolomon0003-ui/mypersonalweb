@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Globe, Menu, MessageCircle, Send, User, X } from 'lucide-react';
+import { Globe, Menu, MessageCircle, Send, X } from 'lucide-react';
 import { NAV_ITEMS, TELEGRAM_URL, WHATSAPP_URL } from '../data/siteData';
 import { LANGUAGES } from '../data/translations';
 import { useTranslation } from '../context/TranslationContext';
-import { useAuth } from '../context/AuthContext';
 
 export const Header: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { language, setLanguage, t, isTranslating } = useTranslation();
-  const { user } = useAuth();
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -164,15 +162,6 @@ export const Header: React.FC = () => {
             </a>
 
             <Link
-              to={user ? (user.role === 'admin' ? '/admin' : '/portal') : '/login'}
-              className="btn-glass header-cta-desktop"
-              style={{ padding: '8px 14px', fontSize: '13px', minHeight: '38px' }}
-            >
-              <User size={14} className="text-brand" />
-              <span>{user ? (user.role === 'admin' ? t('Admin') : t('Portal')) : t('Login')}</span>
-            </Link>
-
-            <Link
               to="/subscription"
               onClick={(e) => handleNavClick(e, '#subscription', '/subscription')}
               className="btn-brand-pill header-cta-desktop"
@@ -275,15 +264,6 @@ export const Header: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-              <Link
-                to={user ? (user.role === 'admin' ? '/admin' : '/portal') : '/login'}
-                onClick={() => setMobileOpen(false)}
-                className="btn-glass"
-                style={{ flex: 1 }}
-              >
-                <User size={15} className="text-brand" />{' '}
-                {user ? (user.role === 'admin' ? 'Admin' : 'Portal') : 'Login / Register'}
-              </Link>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
