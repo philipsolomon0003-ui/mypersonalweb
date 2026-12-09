@@ -432,7 +432,6 @@ export const REBRAND_INCLUDED = [
   'Your Logo',
   'Your Brand Colours',
   'App Branding',
-  'Admin Panel',
 ];
 
 export const SUPPORTED_REBRAND_APPS = [
@@ -454,7 +453,7 @@ export const REBRAND_STEPS = [
   { num: '01', title: 'Send your brand details', desc: 'Share your business name and the supported app you want branded.' },
   { num: '02', title: 'Provide your logo and colours', desc: 'Send your high-resolution logo and brand palette preferences.' },
   { num: '03', title: 'Confirm the supported app', desc: 'Verify platform support (Android, Firestick, Android TV, Web, iOS where supported).' },
-  { num: '04', title: 'Branding setup begins', desc: 'We apply your visual identity and admin panel configuration.' },
+  { num: '04', title: 'Branding setup begins', desc: 'We apply your visual identity and custom branding configuration.' },
   { num: '05', title: 'Receive the finished branded version', desc: 'Test and deploy your custom-branded app build.' },
 ];
 
@@ -572,7 +571,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     question: 'What is included in the $150 app rebrand service?',
-    answer: 'The $150 app rebrand applies your brand name, your logo, your brand colours, app branding, and admin panel configuration on a supported existing app.',
+    answer: 'The $150 app rebrand applies your brand name, your logo, your brand colours, and app branding on a supported existing app.',
   },
   {
     question: 'Does $150 app rebranding include custom app development from scratch?',
@@ -639,8 +638,7 @@ export interface RoiTier {
 export const ROI_CREDIT_TIERS: RoiTier[] = [
   { credits: 120, cost: 300, label: '120 Credits ($300)' },
   { credits: 250, cost: 550, label: '250 Credits ($550)' },
-  { credits: 500, cost: 950, label: '500 Credits ($950)' },
-  { credits: 1000, cost: 1650, label: '1000 Credits ($1,650)' },
+  { credits: 500, cost: 1100, label: '500 Credits ($1,100)' },
 ];
 
 export interface CustomTvApp {
