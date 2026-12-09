@@ -24,6 +24,7 @@ import {
   buildTelegramLink,
 } from '../../data/siteData';
 import { useTranslation } from '../../context/TranslationContext';
+import { useAuth } from '../../context/AuthContext';
 import { RevealSection } from '../RevealSection';
 
 export const TrustAndContactSections: React.FC = () => {
@@ -31,24 +32,48 @@ export const TrustAndContactSections: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [whatsappContact, setWhatsappContact] = useState('');
+  const [telegramContact, setTelegramContact] = useState('');
   const [service, setService] = useState('Subscription');
   const [message, setMessage] = useState('');
+  const [enquiryStatus, setEnquiryStatus] = useState('');
+  const [submittingEnquiry, setSubmittingEnquiry] = useState(false);
   const { t } = useTranslation();
+  const { apiRequest } = useAuth();
 
   const currentTestimonial = TESTIMONIALS[testimonialIdx];
 
-  const handleEnquirySubmit = (e: React.FormEvent) => {
+  const handleEnquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const composed = [
-      name ? `Hi, I'm ${name}.` : 'Hi,',
-      `Service: ${service}`,
-      email ? `Email: ${email}` : '',
-      message ? message : '',
-    ]
-      .filter(Boolean)
-      .join(' | ');
-
-    window.open(buildTelegramLink(composed), '_blank', 'noopener,noreferrer');
+    setSubmittingEnquiry(true);
+    setEnquiryStatus('');
+    try {
+      const res = await apiRequest<{ order: { id: string } }>('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          customer_name: name,
+          customer_email: email,
+          customer_whatsapp: whatsappContact,
+          customer_telegram: telegramContact,
+          service_type: service,
+          message,
+        }),
+      });
+      setEnquiryStatus(`Enquiry ${res.order.id} saved! We will contact you shortly.`);
+      setMessage('');
+    } catch {
+      const composed = [
+        name ? `Hi, I'm ${name}.` : 'Hi,',
+        `Service: ${service}`,
+        email ? `Email: ${email}` : '',
+        message ? message : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      window.open(buildTelegramLink(composed), '_blank', 'noopener,noreferrer');
+    } finally {
+      setSubmittingEnquiry(false);
+    }
   };
 
   return (
@@ -642,6 +667,62 @@ export const TrustAndContactSections: React.FC = () => {
                     color: 'var(--text-secondary)',
                   }}
                 >
+                  {t('WhatsApp Number')}
+                </label>
+                <input
+                  type="text"
+                  value={whatsappContact}
+                  onChange={(e) => setWhatsappContact(e.target.value)}
+                  placeholder="+1 555 123 4567"
+                  style={{
+                    width: '100%',
+                    background: 'rgba(226, 232, 240, 0.05)',
+                    border: '1px solid rgba(148, 163, 184, 0.18)',
+                    borderRadius: '10px',
+                    padding: '11px 14px',
+                    color: '#FFFFFF',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '12.5px',
+                    marginBottom: '6px',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {t('Telegram Username')}
+                </label>
+                <input
+                  type="text"
+                  value={telegramContact}
+                  onChange={(e) => setTelegramContact(e.target.value)}
+                  placeholder="@yourusername"
+                  style={{
+                    width: '100%',
+                    background: 'rgba(226, 232, 240, 0.05)',
+                    border: '1px solid rgba(148, 163, 184, 0.18)',
+                    borderRadius: '10px',
+                    padding: '11px 14px',
+                    color: '#FFFFFF',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '12.5px',
+                    marginBottom: '6px',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
                   {t('Service')}
                 </label>
                 <select
@@ -709,9 +790,9 @@ export const TrustAndContactSections: React.FC = () => {
                   alignItems: 'center',
                 }}
               >
-                <button type="submit" className="btn-brand-pill">
+                <button type="submit" disabled={submittingEnquiry} className="btn-brand-pill">
                   <Send size={15} />
-                  <span>{t('Send Enquiry on Telegram')}</span>
+                  <span>{submittingEnquiry ? t('Sending...') : t('Submit Enquiry')}</span>
                 </button>
                 <a
                   href={WHATSAPP_URL}
@@ -731,6 +812,21 @@ export const TrustAndContactSections: React.FC = () => {
                   {t('Direct Telegram')} {TELEGRAM_HANDLE}
                 </a>
               </div>
+              {enquiryStatus && (
+                <div
+                  style={{
+                    gridColumn: '1 / -1',
+                    padding: '12px 14px',
+                    borderRadius: '10px',
+                    background: 'rgba(16, 185, 129, 0.15)',
+                    border: '1px solid rgba(16, 185, 129, 0.4)',
+                    color: '#6EE7B7',
+                    fontSize: '13.5px',
+                  }}
+                >
+                  {enquiryStatus}
+                </div>
+              )}
             </form>
           </div>
         </div>

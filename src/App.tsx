@@ -8,7 +8,11 @@ import { HeroAndServices } from './components/sections/HeroAndServices';
 import { ContentShowcaseSections } from './components/sections/ContentShowcaseSections';
 import { PricingAndPanelsSections } from './components/sections/PricingAndPanelsSections';
 import { TrustAndContactSections } from './components/sections/TrustAndContactSections';
+import { AuthPage } from './pages/AuthPage';
+import { PortalPage } from './pages/PortalPage';
+import { AdminPage } from './pages/AdminPage';
 import { TranslationProvider, useTranslation } from './context/TranslationContext';
+import { AuthProvider } from './context/AuthContext';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/': 'Famous Media Technologies | Subscriptions, Reseller Panels, Restream & App Rebranding',
@@ -19,6 +23,10 @@ const ROUTE_TITLES: Record<string, string> = {
   '/app-rebrand': 'App Rebrand for $150 | Famous Media Technologies',
   '/faq': 'FAQ | Famous Media Technologies',
   '/contact': 'Contact | Famous Media Technologies',
+  '/login': 'Login | Famous Media Technologies',
+  '/register': 'Register | Famous Media Technologies',
+  '/portal': 'Client & Reseller Portal | Famous Media Technologies',
+  '/admin': 'Admin Dashboard | Famous Media Technologies',
 };
 
 const ROUTE_TARGET_IDS: Record<string, string> = {
@@ -86,109 +94,115 @@ const SubPageShell: React.FC<{
 export const App: React.FC = () => {
   return (
     <TranslationProvider>
-      <BrowserRouter>
-        <ScrollAndTitleManager />
-        <ParticleBackground />
+      <AuthProvider>
+        <BrowserRouter>
+          <ScrollAndTitleManager />
+          <ParticleBackground />
 
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            minHeight: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <Header />
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 1,
+              minHeight: '100vh',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <Header />
 
-          <main style={{ flex: 1 }}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route
-                path="/channels"
-                element={
-                  <SubPageShell
-                    title="Check Channels"
-                    subtitle="Browse example channel categories, live sports, movies, series, and platform capabilities."
-                  >
-                    <ContentShowcaseSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/subscription"
-                element={
-                  <SubPageShell
-                    title="Streaming Subscription Plans"
-                    subtitle="Clear USD pricing from $10 with device checks and direct Telegram guidance."
-                  >
-                    <PricingAndPanelsSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/reseller-panels"
-                element={
-                  <SubPageShell
-                    title="Reseller Panels — 120 Credits for $300"
-                    subtitle="Manage your own customer base across 14 supported panel options."
-                  >
-                    <PricingAndPanelsSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/restream"
-                element={
-                  <SubPageShell
-                    title="Restream Services"
-                    subtitle="High-performance restream infrastructure from $150/mo with anti-buffer technology."
-                  >
-                    <PricingAndPanelsSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/app-rebrand"
-                element={
-                  <SubPageShell
-                    title="App Rebrand — $150"
-                    subtitle="Put your own brand name, logo, and colours on a supported streaming application."
-                  >
-                    <PricingAndPanelsSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/faq"
-                element={
-                  <SubPageShell
-                    title="Frequently Asked Questions"
-                    subtitle="Answers covering Subscriptions, Reseller Panels, Restream Services, App Rebranding, and Telegram orders."
-                  >
-                    <TrustAndContactSections />
-                  </SubPageShell>
-                }
-              />
-              <Route
-                path="/contact"
-                element={
-                  <SubPageShell
-                    title="Contact Famous Media Technologies"
-                    subtitle="Send an enquiry directly via Telegram (@Phamouxetv) or explore payment options."
-                  >
-                    <TrustAndContactSections />
-                  </SubPageShell>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
+            <main style={{ flex: 1 }}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route
+                  path="/channels"
+                  element={
+                    <SubPageShell
+                      title="Check Channels"
+                      subtitle="Browse example channel categories, live sports, movies, series, and platform capabilities."
+                    >
+                      <ContentShowcaseSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/subscription"
+                  element={
+                    <SubPageShell
+                      title="Streaming Subscription Plans"
+                      subtitle="Clear USD pricing from $10 with device checks and direct Telegram guidance."
+                    >
+                      <PricingAndPanelsSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/reseller-panels"
+                  element={
+                    <SubPageShell
+                      title="Reseller Panels — 120 Credits for $300"
+                      subtitle="Manage your own customer base across 14 supported panel options."
+                    >
+                      <PricingAndPanelsSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/restream"
+                  element={
+                    <SubPageShell
+                      title="Restream Services"
+                      subtitle="High-performance restream infrastructure from $150/mo with anti-buffer technology."
+                    >
+                      <PricingAndPanelsSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/app-rebrand"
+                  element={
+                    <SubPageShell
+                      title="App Rebrand — $150"
+                      subtitle="Put your own brand name, logo, and colours on a supported streaming application."
+                    >
+                      <PricingAndPanelsSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/faq"
+                  element={
+                    <SubPageShell
+                      title="Frequently Asked Questions"
+                      subtitle="Answers covering Subscriptions, Reseller Panels, Restream Services, App Rebranding, and Telegram orders."
+                    >
+                      <TrustAndContactSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/contact"
+                  element={
+                    <SubPageShell
+                      title="Contact Famous Media Technologies"
+                      subtitle="Send an enquiry directly via Telegram (@Phamouxetv) or explore payment options."
+                    >
+                      <TrustAndContactSections />
+                    </SubPageShell>
+                  }
+                />
+                <Route path="/login" element={<AuthPage />} />
+                <Route path="/register" element={<AuthPage />} />
+                <Route path="/portal" element={<PortalPage />} />
+                <Route path="/admin" element={<AdminPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </main>
 
-          <Footer />
-          <FloatingTelegram />
-        </div>
-      </BrowserRouter>
+            <Footer />
+            <FloatingTelegram />
+          </div>
+        </BrowserRouter>
+      </AuthProvider>
     </TranslationProvider>
   );
 };

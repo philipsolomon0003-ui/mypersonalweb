@@ -30,6 +30,7 @@ import {
   buildTelegramLink,
 } from '../../data/siteData';
 import { useTranslation } from '../../context/TranslationContext';
+import { useAuth } from '../../context/AuthContext';
 import { RevealSection } from '../RevealSection';
 
 export const PricingAndPanelsSections: React.FC = () => {
@@ -41,6 +42,14 @@ export const PricingAndPanelsSections: React.FC = () => {
   const estimatedRevenue = activeRoi.credits * resalePrice;
   const estimatedProfit = estimatedRevenue - activeRoi.cost;
   const { t } = useTranslation();
+  const { catalog } = useAuth();
+
+  const renderPanelStock = (panelName: string) => {
+    const status = catalog.panel_availability[panelName] || 'in_stock';
+    if (status === 'out_of_stock') return { label: 'Out of Stock', color: '#FCA5A5' };
+    if (status === 'limited') return { label: 'Limited Stock', color: 'var(--gold)' };
+    return { label: 'In Stock', color: 'var(--emerald)' };
+  };
 
   const renderServerIcon = (icon: string) => {
     switch (icon) {
@@ -439,55 +448,63 @@ export const PricingAndPanelsSections: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {visiblePanels.map((panel) => (
-                    <tr
-                      key={panel.name}
-                      style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.08)' }}
-                    >
-                      <td style={{ padding: '12px 10px', fontWeight: 700 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <img
-                            src={panel.image}
-                            alt={panel.name}
-                            style={{
-                              width: '34px',
-                              height: '34px',
-                              borderRadius: '8px',
-                              objectFit: 'contain',
-                              background: 'rgba(6, 9, 19, 0.85)',
-                              border: '1px solid rgba(148, 163, 184, 0.18)',
-                              padding: '3px',
-                              flexShrink: 0,
-                            }}
-                            loading="lazy"
-                          />
-                          <span>{panel.name}</span>
-                        </div>
-                      </td>
-                      <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
-                        {t('Varies by Panel')}
-                      </td>
-                      <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
-                        {t('Included')}
-                      </td>
-                      <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
-                        {t('Included')}
-                      </td>
-                      <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
-                        {t('Varies by Panel')}
-                      </td>
-                      <td style={{ padding: '12px 10px' }}>
-                        <a
-                          href={buildTelegramLink(`Hi, is the ${panel.name} panel available?`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: 'var(--accent-bright)', fontWeight: 600 }}
-                        >
-                          {t('Ask Us')} →
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  {visiblePanels.map((panel) => {
+                    const stock = renderPanelStock(panel.name);
+                    return (
+                      <tr
+                        key={panel.name}
+                        style={{ borderBottom: '1px solid rgba(148, 163, 184, 0.08)' }}
+                      >
+                        <td style={{ padding: '12px 10px', fontWeight: 700 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <img
+                              src={panel.image}
+                              alt={panel.name}
+                              style={{
+                                width: '34px',
+                                height: '34px',
+                                borderRadius: '8px',
+                                objectFit: 'contain',
+                                background: 'rgba(6, 9, 19, 0.85)',
+                                border: '1px solid rgba(148, 163, 184, 0.18)',
+                                padding: '3px',
+                                flexShrink: 0,
+                              }}
+                              loading="lazy"
+                            />
+                            <span>{panel.name}</span>
+                          </div>
+                        </td>
+                        <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
+                          {t('Varies by Panel')}
+                        </td>
+                        <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
+                          {t('Included')}
+                        </td>
+                        <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
+                          {t('Included')}
+                        </td>
+                        <td style={{ padding: '12px 10px', color: 'var(--text-secondary)' }}>
+                          {t('Varies by Panel')}
+                        </td>
+                        <td style={{ padding: '12px 10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: stock.color }}>
+                              {t(stock.label)}
+                            </span>
+                            <a
+                              href={buildTelegramLink(`Hi, is the ${panel.name} panel available?`)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: 'var(--accent-bright)', fontWeight: 600 }}
+                            >
+                              {t('Ask Us')} →
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

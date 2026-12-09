@@ -13,6 +13,8 @@ export const Footer: React.FC = () => {
     { label: 'Reseller Panels', to: '/reseller-panels' },
     { label: 'Restream Services', to: '/restream' },
     { label: 'App Rebrand', to: '/app-rebrand' },
+    { label: 'Client Portal', to: '/portal' },
+    { label: 'Login / Register', to: '/login' },
     { label: 'FAQ', to: '/faq' },
     { label: 'Contact', to: '/contact' },
   ];
