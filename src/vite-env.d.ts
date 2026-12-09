@@ -1,0 +1,32 @@
+/// <reference types="vite/client" />
+
+declare module 'lucide-react' {
+  import type { FC, SVGProps } from 'react';
+  export interface LucideProps extends SVGProps<SVGSVGElement> {
+    size?: string | number;
+    strokeWidth?: string | number;
+    absoluteStrokeWidth?: boolean;
+  }
+  export type LucideIcon = FC<LucideProps>;
+  export const ArrowRight: LucideIcon;
+  export const ArrowUp: LucideIcon;
+  export const ArrowUpRight: LucideIcon;
+  export const ChevronDown: LucideIcon;
+  export const ChevronLeft: LucideIcon;
+  export const ChevronRight: LucideIcon;
+  export const ChevronUp: LucideIcon;
+  export const CreditCard: LucideIcon;
+  export const Globe: LucideIcon;
+  export const Layers: LucideIcon;
+  export const Lock: LucideIcon;
+  export const Menu: LucideIcon;
+  export const MessageCircle: LucideIcon;
+  export const Monitor: LucideIcon;
+  export const Search: LucideIcon;
+  export const Send: LucideIcon;
+  export const Server: LucideIcon;
+  export const ShieldCheck: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const Tv: LucideIcon;
+  export const X: LucideIcon;
+}
