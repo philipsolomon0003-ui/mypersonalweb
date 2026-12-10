@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle, ClipboardCheck, Lock, Server, Shield } from 'lucide-react';
+import { ArrowRight, CheckCircle, Lock, Send, Server, Shield } from 'lucide-react';
 import { RevealSection } from '../RevealSection';
 import {
   DRM_SOLUTIONS_FEATURES,
   ORDER_PIPELINE_STEPS,
   SERVER_SOLUTIONS_FEATURES,
+  buildTelegramLink,
 } from '../../data/siteData';
 
 export const EnterpriseSolutionsSection: React.FC = () => {
@@ -46,14 +47,16 @@ export const EnterpriseSolutionsSection: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <Link
-                  to={`/request-quote?category=${encodeURIComponent(item.categoryParam)}`}
+                <a
+                  href={buildTelegramLink(`Hi, I want more details about ${item.title}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-glass"
                   style={{ width: '100%', justifyContent: 'space-between' }}
                 >
-                  <span>Request Technical Quote</span>
-                  <ArrowRight size={15} className="text-brand" />
-                </Link>
+                  <span>Ask on Telegram</span>
+                  <Send size={15} className="text-brand" />
+                </a>
               </div>
             ))}
           </div>
@@ -79,14 +82,16 @@ export const EnterpriseSolutionsSection: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <Link
-                  to={`/request-quote?category=${encodeURIComponent(item.categoryParam)}`}
+                <a
+                  href={buildTelegramLink(`Hi, I want more details about ${item.title}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn-glass"
                   style={{ width: '100%', justifyContent: 'space-between' }}
                 >
-                  <span>Request Security Quote</span>
-                  <ArrowRight size={15} className="text-brand" />
-                </Link>
+                  <span>Ask on Telegram</span>
+                  <Send size={15} className="text-brand" />
+                </a>
               </div>
             ))}
           </div>
@@ -114,9 +119,9 @@ export const EnterpriseSolutionsSection: React.FC = () => {
                 </h2>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                <Link to="/request-quote" className="btn-glass">
-                  <ClipboardCheck size={15} className="text-brand" />
-                  <span>Request a Quote</span>
+                <Link to="/contact" className="btn-glass">
+                  <Send size={15} className="text-brand" />
+                  <span>Contact Us</span>
                 </Link>
                 <Link to="/reseller-apply" className="btn-brand-pill">
                   <span>Become a Reseller</span>

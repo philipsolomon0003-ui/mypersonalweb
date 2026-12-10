@@ -147,15 +147,12 @@ export const LearningCentrePage: React.FC = () => {
           <div>
             <h3 style={{ fontSize: '18px' }}>Need Direct Technical Assistance?</h3>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
-              Open a Support Ticket inside your Portal or request a tailored architecture quote.
+              Reach us directly via our Contact form, WhatsApp, or Telegram (@Phamouxetv).
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <Link to="/portal" className="btn-glass">
-              Client Portal
-            </Link>
-            <Link to="/request-quote" className="btn-brand-pill">
-              Request Quote
+            <Link to="/contact" className="btn-brand-pill">
+              Contact Support
             </Link>
           </div>
         </div>
