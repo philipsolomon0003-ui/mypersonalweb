@@ -3,6 +3,7 @@ import { findUserById, listAllOrders, updateOrderAdmin } from '../_lib/db.js';
 
 const ALLOWED_STATUSES = new Set([
   'pending',
+  'pending_verification',
   'confirmed',
   'paid',
   'active',
@@ -34,8 +35,9 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: 'Invalid order status' });
     }
 
-    const updated = await updateOrderAdmin(id, {
+    const updated = await updateOrderAdmin(id, me.email, {
       status: nextStatus,
+      payment_status: body.payment_status !== undefined ? String(body.payment_status) : undefined,
       admin_notes: body.admin_notes !== undefined ? String(body.admin_notes) : undefined,
     });
     if (!updated) return sendJson(res, 404, { error: 'Order not found' });

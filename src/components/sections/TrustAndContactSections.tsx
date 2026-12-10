@@ -32,8 +32,6 @@ export const TrustAndContactSections: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [whatsappContact, setWhatsappContact] = useState('');
-  const [telegramContact, setTelegramContact] = useState('');
   const [service, setService] = useState('Subscription');
   const [message, setMessage] = useState('');
   const [enquiryStatus, setEnquiryStatus] = useState('');
@@ -53,8 +51,6 @@ export const TrustAndContactSections: React.FC = () => {
         body: JSON.stringify({
           customer_name: name,
           customer_email: email,
-          customer_whatsapp: whatsappContact,
-          customer_telegram: telegramContact,
           service_type: service,
           message,
         }),
@@ -646,62 +642,6 @@ export const TrustAndContactSections: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  style={{
-                    width: '100%',
-                    background: 'rgba(226, 232, 240, 0.05)',
-                    border: '1px solid rgba(148, 163, 184, 0.18)',
-                    borderRadius: '10px',
-                    padding: '11px 14px',
-                    color: '#FFFFFF',
-                    outline: 'none',
-                  }}
-                />
-              </div>
-
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '12.5px',
-                    marginBottom: '6px',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  {t('WhatsApp Number')}
-                </label>
-                <input
-                  type="text"
-                  value={whatsappContact}
-                  onChange={(e) => setWhatsappContact(e.target.value)}
-                  placeholder="+1 555 123 4567"
-                  style={{
-                    width: '100%',
-                    background: 'rgba(226, 232, 240, 0.05)',
-                    border: '1px solid rgba(148, 163, 184, 0.18)',
-                    borderRadius: '10px',
-                    padding: '11px 14px',
-                    color: '#FFFFFF',
-                    outline: 'none',
-                  }}
-                />
-              </div>
-
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '12.5px',
-                    marginBottom: '6px',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  {t('Telegram Username')}
-                </label>
-                <input
-                  type="text"
-                  value={telegramContact}
-                  onChange={(e) => setTelegramContact(e.target.value)}
-                  placeholder="@yourusername"
                   style={{
                     width: '100%',
                     background: 'rgba(226, 232, 240, 0.05)',

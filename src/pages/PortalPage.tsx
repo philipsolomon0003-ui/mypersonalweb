@@ -1,11 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle, LogOut, Package, Send, Upload, User } from 'lucide-react';
+import {
+  Bell,
+  CheckCircle,
+  CreditCard,
+  FileText,
+  LogOut,
+  Package,
+  Send,
+  Ticket,
+  Upload,
+  User,
+  Users,
+} from 'lucide-react';
 import { AccountRole, formatRoleLabel, useAuth } from '../context/AuthContext';
 import { SUPPORTED_DEVICES, SUPPORTED_REBRAND_APPS } from '../data/siteData';
 
 export interface OrderRecord {
   id: string;
+  user_id?: string;
   customer_name: string;
   customer_email: string;
   customer_role: string;
@@ -23,8 +36,53 @@ export interface OrderRecord {
   rebrand_platform?: string;
   rebrand_logo_name?: string;
   rebrand_logo_data?: string;
+  payment_method?: string;
+  payment_reference?: string;
+  payment_proof_name?: string;
+  payment_proof_data?: string;
+  payment_status?: string;
   status: string;
   admin_notes?: string;
+  created_at: string;
+}
+
+export interface QuoteRecord {
+  id: string;
+  user_id?: string | null;
+  customer_name: string;
+  customer_email: string;
+  contact_handle: string;
+  company_name?: string;
+  category: string;
+  budget: string;
+  timeline: string;
+  target_scale?: string;
+  requirements: string;
+  status: string;
+  quoted_amount?: string;
+  admin_response?: string;
+  created_at: string;
+}
+
+export interface TicketRecord {
+  id: string;
+  user_id: string;
+  customer_name: string;
+  customer_email: string;
+  subject: string;
+  category: string;
+  order_ref?: string;
+  message: string;
+  status: string;
+  admin_reply?: string;
+  created_at: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  body: string;
+  is_read: boolean;
   created_at: string;
 }
 
@@ -58,8 +116,13 @@ export const PortalPage: React.FC = () => {
   const { user, loading, logout, updateProfile, apiRequest } = useAuth();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState<'orders' | 'new_order' | 'profile'>('new_order');
+  const [tab, setTab] = useState<
+    'new_order' | 'orders' | 'quotes' | 'tickets' | 'notifications' | 'profile'
+  >('new_order');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [quotes, setQuotes] = useState<QuoteRecord[]>([]);
+  const [tickets, setTickets] = useState<TicketRecord[]>([]);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
 
   // Profile form state
@@ -87,6 +150,22 @@ export const PortalPage: React.FC = () => {
   const [orderError, setOrderError] = useState('');
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
+  // Manual payment proof submission state
+  const [proofOrderId, setProofOrderId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState('Binance Pay / USDT');
+  const [paymentReference, setPaymentReference] = useState('');
+  const [proofFileName, setProofFileName] = useState('');
+  const [proofFileData, setProofFileData] = useState('');
+  const [proofSubmitting, setProofSubmitting] = useState(false);
+  const [proofError, setProofError] = useState('');
+
+  // Support ticket creation state
+  const [ticketSubject, setTicketSubject] = useState('');
+  const [ticketPriority, setTicketPriority] = useState('normal');
+  const [ticketMessage, setTicketMessage] = useState('');
+  const [ticketSaving, setTicketSaving] = useState(false);
+  const [ticketFeedback, setTicketFeedback] = useState('');
+
   useEffect(() => {
     if (!loading && !user) {
       navigate('/login', { replace: true });
@@ -105,22 +184,30 @@ export const PortalPage: React.FC = () => {
     }
   }, [user]);
 
-  const fetchMyOrders = useCallback(async () => {
+  const fetchPortalData = useCallback(async () => {
     if (!user) return;
     setLoadingOrders(true);
     try {
-      const res = await apiRequest<{ orders: OrderRecord[] }>('/api/orders');
-      setOrders(res.orders || []);
+      const [ordRes, qRes, tRes, nRes] = await Promise.all([
+        apiRequest<{ orders: OrderRecord[] }>('/api/orders'),
+        apiRequest<{ quotes: QuoteRecord[] }>('/api/quotes'),
+        apiRequest<{ tickets: TicketRecord[] }>('/api/tickets'),
+        apiRequest<{ notifications: NotificationRecord[] }>('/api/notifications'),
+      ]);
+      setOrders(ordRes.orders || []);
+      setQuotes(qRes.quotes || []);
+      setTickets(tRes.tickets || []);
+      setNotifications(nRes.notifications || []);
     } catch {
-      // ignore
+      // ignore offline error
     } finally {
       setLoadingOrders(false);
     }
   }, [user, apiRequest]);
 
   useEffect(() => {
-    void fetchMyOrders();
-  }, [fetchMyOrders]);
+    void fetchPortalData();
+  }, [fetchPortalData]);
 
   const handleServiceChange = (nextService: string) => {
     setServiceType(nextService);
@@ -149,6 +236,24 @@ export const PortalPage: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleProofFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 850 * 1024) {
+      setProofError('Receipt screenshot must be under 850 KB.');
+      return;
+    }
+    setProofError('');
+    setProofFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setProofFileData(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setOrderError('');
@@ -172,19 +277,79 @@ export const PortalPage: React.FC = () => {
           rebrand_logo_data: serviceType === 'App Rebrand' ? logoData : '',
         }),
       });
-      setOrderFeedback(`Request ${res.order.id} submitted! Our team has been notified.`);
+      setOrderFeedback(
+        `Order ${res.order.id} created! Submit your manual payment proof below when ready.`
+      );
       setOrderMessage('');
       setBrandName('');
       setBrandColours('');
       setLogoName('');
       setLogoData('');
-      await fetchMyOrders();
+      await fetchPortalData();
       setTab('orders');
     } catch (err) {
       setOrderError(err instanceof Error ? err.message : 'Failed to submit request');
     } finally {
       setSubmittingOrder(false);
     }
+  };
+
+  const handleSubmitPaymentProof = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!proofOrderId) return;
+    setProofError('');
+    setProofSubmitting(true);
+    try {
+      await apiRequest('/api/payments/submit', {
+        method: 'POST',
+        body: JSON.stringify({
+          order_id: proofOrderId,
+          payment_method: paymentMethod,
+          payment_reference: paymentReference,
+          payment_proof_name: proofFileName,
+          payment_proof_data: proofFileData,
+        }),
+      });
+      setOrderFeedback(`Payment proof submitted for ${proofOrderId}. Admin review is underway.`);
+      setProofOrderId(null);
+      setPaymentReference('');
+      setProofFileName('');
+      setProofFileData('');
+      await fetchPortalData();
+    } catch (err) {
+      setProofError(err instanceof Error ? err.message : 'Failed to submit payment proof');
+    } finally {
+      setProofSubmitting(false);
+    }
+  };
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTicketFeedback('');
+    setTicketSaving(true);
+    try {
+      await apiRequest('/api/tickets', {
+        method: 'POST',
+        body: JSON.stringify({
+          subject: ticketSubject,
+          priority: ticketPriority,
+          message: ticketMessage,
+        }),
+      });
+      setTicketSubject('');
+      setTicketMessage('');
+      setTicketFeedback('Support ticket opened! Our technical desk has been notified.');
+      await fetchPortalData();
+    } finally {
+      setTicketSaving(false);
+    }
+  };
+
+  const handleMarkNotificationsRead = async () => {
+    const res = await apiRequest<{ notifications: NotificationRecord[] }>('/api/notifications', {
+      method: 'PATCH',
+    });
+    setNotifications(res.notifications || []);
   };
 
   const handleProfileSave = async (e: React.FormEvent) => {
@@ -205,6 +370,8 @@ export const PortalPage: React.FC = () => {
       </section>
     );
   }
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
     <section className="page-section">
@@ -238,6 +405,21 @@ export const PortalPage: React.FC = () => {
                 Open Admin Dashboard
               </Link>
             )}
+            {user.reseller_status === 'approved' || user.role === 'admin' ? (
+              <Link to="/reseller" className="btn-glass">
+                <Users size={15} className="text-brand" />
+                <span>Reseller Hub</span>
+              </Link>
+            ) : (
+              <Link to="/reseller-apply" className="btn-glass">
+                <Users size={15} className="text-brand" />
+                <span>Reseller Programme</span>
+              </Link>
+            )}
+            <Link to="/request-quote" className="btn-glass">
+              <FileText size={15} className="text-brand" />
+              <span>Request Quote</span>
+            </Link>
             <button
               type="button"
               onClick={() => {
@@ -259,14 +441,35 @@ export const PortalPage: React.FC = () => {
             onClick={() => setTab('new_order')}
             className={tab === 'new_order' ? 'btn-brand-pill' : 'btn-glass'}
           >
-            <Send size={15} /> New Order / App Rebrand Upload
+            <Send size={15} /> New Order / App Rebrand
           </button>
           <button
             type="button"
             onClick={() => setTab('orders')}
             className={tab === 'orders' ? 'btn-brand-pill' : 'btn-glass'}
           >
-            <Package size={15} /> My Orders ({orders.length})
+            <Package size={15} /> My Orders &amp; Proofs ({orders.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('quotes')}
+            className={tab === 'quotes' ? 'btn-brand-pill' : 'btn-glass'}
+          >
+            <FileText size={15} /> My Quotes ({quotes.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('tickets')}
+            className={tab === 'tickets' ? 'btn-brand-pill' : 'btn-glass'}
+          >
+            <Ticket size={15} /> Support Tickets ({tickets.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('notifications')}
+            className={tab === 'notifications' ? 'btn-brand-pill' : 'btn-glass'}
+          >
+            <Bell size={15} /> Updates {unreadCount > 0 ? `(${unreadCount} new)` : `(${notifications.length})`}
           </button>
           <button
             type="button"
@@ -284,7 +487,8 @@ export const PortalPage: React.FC = () => {
               Submit Service Order or App Rebrand
             </h2>
             <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              Your request saves directly to your account and notifies our team on Telegram.
+              Creates a tracked order reference. You can upload your manual payment proof in the
+              next step inside <strong>My Orders &amp; Proofs</strong>.
             </p>
 
             {orderError && (
@@ -312,11 +516,11 @@ export const PortalPage: React.FC = () => {
               }}
             >
               <div>
-                <label style={labelStyle}>Service</label>
+                <label className="portal-label">Service</label>
                 <select
                   value={serviceType}
                   onChange={(e) => handleServiceChange(e.target.value)}
-                  style={{ ...inputStyle, background: '#0B111E' }}
+                  className="portal-input"
                 >
                   {Object.keys(PLAN_OPTIONS).map((srv) => (
                     <option key={srv} value={srv}>
@@ -327,7 +531,7 @@ export const PortalPage: React.FC = () => {
               </div>
 
               <div>
-                <label style={labelStyle}>Package / Plan</label>
+                <label className="portal-label">Package / Plan</label>
                 <select
                   value={planName}
                   onChange={(e) => {
@@ -337,7 +541,7 @@ export const PortalPage: React.FC = () => {
                     setPlanName(e.target.value);
                     if (selected) setAmountLabel(selected.amount);
                   }}
-                  style={{ ...inputStyle, background: '#0B111E' }}
+                  className="portal-input"
                 >
                   {(PLAN_OPTIONS[serviceType] || []).map((opt) => (
                     <option key={opt.plan} value={opt.plan}>
@@ -348,11 +552,11 @@ export const PortalPage: React.FC = () => {
               </div>
 
               <div>
-                <label style={labelStyle}>Device / Platform</label>
+                <label className="portal-label">Device / Platform</label>
                 <select
                   value={orderDevice}
                   onChange={(e) => setOrderDevice(e.target.value)}
-                  style={{ ...inputStyle, background: '#0B111E' }}
+                  className="portal-input"
                 >
                   {SUPPORTED_DEVICES.map((d) => (
                     <option key={d} value={d}>
@@ -366,32 +570,32 @@ export const PortalPage: React.FC = () => {
               {serviceType === 'App Rebrand' && (
                 <>
                   <div>
-                    <label style={labelStyle}>Your Brand Name *</label>
+                    <label className="portal-label">Your Brand Name *</label>
                     <input
                       type="text"
                       required
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       placeholder="e.g. Famous Media TV"
-                      style={inputStyle}
+                      className="portal-input"
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Brand Colours</label>
+                    <label className="portal-label">Brand Colours</label>
                     <input
                       type="text"
                       value={brandColours}
                       onChange={(e) => setBrandColours(e.target.value)}
                       placeholder="e.g. Black, Silver & Electric Blue"
-                      style={inputStyle}
+                      className="portal-input"
                     />
                   </div>
                   <div>
-                    <label style={labelStyle}>Supported App</label>
+                    <label className="portal-label">Supported App</label>
                     <select
                       value={rebrandApp}
                       onChange={(e) => setRebrandApp(e.target.value)}
-                      style={{ ...inputStyle, background: '#0B111E' }}
+                      className="portal-input"
                     >
                       {SUPPORTED_REBRAND_APPS.map((a) => (
                         <option key={a.name} value={a.name}>
@@ -402,16 +606,18 @@ export const PortalPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label style={labelStyle}>Target Platform</label>
+                    <label className="portal-label">Target Platform</label>
                     <input
                       type="text"
                       value={rebrandPlatform}
                       onChange={(e) => setRebrandPlatform(e.target.value)}
-                      style={inputStyle}
+                      className="portal-input"
                     />
                   </div>
                   <div style={{ gridColumn: '1 / -1' }}>
-                    <label style={labelStyle}>Upload Brand Logo (PNG, JPG, WEBP, SVG — max 2 MB)</label>
+                    <label className="portal-label">
+                      Upload Brand Logo (PNG, JPG, WEBP, SVG — max 2 MB)
+                    </label>
                     <label
                       style={{
                         display: 'flex',
@@ -452,13 +658,14 @@ export const PortalPage: React.FC = () => {
               )}
 
               <div style={{ gridColumn: '1 / -1' }}>
-                <label style={labelStyle}>Notes / Panel Preference / Extra Details</label>
+                <label className="portal-label">Notes / Panel Preference / Extra Details</label>
                 <textarea
                   rows={3}
                   value={orderMessage}
                   onChange={(e) => setOrderMessage(e.target.value)}
                   placeholder="Optional: preferred panel (e.g. B1G, Strong 8K, Trex), DNS details, or questions..."
-                  style={{ ...inputStyle, resize: 'vertical' }}
+                  className="portal-input"
+                  style={{ resize: 'vertical' }}
                 />
               </div>
 
@@ -472,7 +679,7 @@ export const PortalPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 2: My Orders */}
+        {/* Tab 2: My Orders + Manual Payment Proof */}
         {tab === 'orders' && (
           <div className="bento-card" style={{ padding: '26px' }}>
             {orderFeedback && (
@@ -495,21 +702,22 @@ export const PortalPage: React.FC = () => {
               </div>
             )}
 
-            <h2 style={{ fontSize: '22px', marginBottom: '14px' }}>My Orders &amp; Delivery Notes</h2>
+            <h2 style={{ fontSize: '22px', marginBottom: '14px' }}>
+              My Orders, Payment Proofs &amp; Delivery Notes
+            </h2>
             {loadingOrders ? (
               <p style={{ color: 'var(--text-secondary)' }}>Loading orders...</p>
             ) : orders.length === 0 ? (
               <p style={{ color: 'var(--text-secondary)' }}>
-                You haven't submitted any orders yet. Click "New Order / App Rebrand Upload" to get
-                started.
+                You haven&apos;t submitted any orders yet. Click &quot;New Order / App Rebrand&quot; to get started.
               </p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {orders.map((ord) => (
                   <div
                     key={ord.id}
                     className="server-card"
-                    style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
                   >
                     <div
                       style={{
@@ -526,25 +734,26 @@ export const PortalPage: React.FC = () => {
                         </span>{' '}
                         — <strong>{ord.service_type}</strong> ({ord.plan_name || ord.amount_label})
                       </div>
-                      <span
-                        style={{
-                          fontSize: '11.5px',
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          padding: '4px 10px',
-                          borderRadius: '999px',
-                          background: 'rgba(14, 165, 233, 0.18)',
-                          border: '1px solid rgba(56, 189, 248, 0.4)',
-                          color: 'var(--accent-tint)',
-                        }}
-                      >
-                        {ord.status}
-                      </span>
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <span className="pill-badge-emerald">
+                          PAYMENT: {(ord.payment_status || 'unpaid').toUpperCase()}
+                        </span>
+                        <span className="pill-badge-brand">
+                          {ord.status.toUpperCase()}
+                        </span>
+                      </div>
                     </div>
 
                     {ord.rebrand_brand_name && (
                       <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                         Brand: <strong>{ord.rebrand_brand_name}</strong> • App: {ord.rebrand_app}
+                      </div>
+                    )}
+
+                    {ord.payment_reference && (
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                        <strong>Submitted Payment:</strong> {ord.payment_method} • Ref:{' '}
+                        <code>{ord.payment_reference}</code>
                       </div>
                     )}
 
@@ -557,7 +766,6 @@ export const PortalPage: React.FC = () => {
                     {ord.admin_notes && (
                       <div
                         style={{
-                          marginTop: '4px',
                           padding: '10px 12px',
                           borderRadius: '10px',
                           background: 'rgba(16, 185, 129, 0.1)',
@@ -569,6 +777,96 @@ export const PortalPage: React.FC = () => {
                         <strong>Admin Update / Credentials:</strong> {ord.admin_notes}
                       </div>
                     )}
+
+                    {ord.payment_status !== 'verified' && (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProofOrderId(proofOrderId === ord.id ? null : ord.id)
+                          }
+                          className="btn-glass"
+                          style={{ padding: '7px 14px', fontSize: '12.5px' }}
+                        >
+                          <CreditCard size={14} className="text-brand" />
+                          <span>
+                            {proofOrderId === ord.id
+                              ? 'Close Payment Form'
+                              : ord.payment_status === 'proof_submitted'
+                              ? 'Update Payment Proof'
+                              : 'Submit Manual Payment Proof'}
+                          </span>
+                        </button>
+
+                        {proofOrderId === ord.id && (
+                          <form
+                            onSubmit={handleSubmitPaymentProof}
+                            style={{
+                              marginTop: '12px',
+                              padding: '14px',
+                              borderRadius: '12px',
+                              background: 'rgba(10, 16, 31, 0.85)',
+                              border: '1px solid rgba(56, 189, 248, 0.28)',
+                              display: 'grid',
+                              gap: '10px',
+                            }}
+                          >
+                            {proofError && (
+                              <div style={{ color: '#FCA5A5', fontSize: '12.5px' }}>{proofError}</div>
+                            )}
+                            <div className="grid-2" style={{ gap: '10px' }}>
+                              <div>
+                                <label className="portal-label">Payment Method Used</label>
+                                <select
+                                  className="portal-input"
+                                  value={paymentMethod}
+                                  onChange={(e) => setPaymentMethod(e.target.value)}
+                                >
+                                  <option value="Binance Pay / USDT">Binance Pay / USDT</option>
+                                  <option value="Crypto (BTC / ETH / TRC20)">
+                                    Crypto (BTC / ETH / TRC20)
+                                  </option>
+                                  <option value="PayPal">PayPal</option>
+                                  <option value="Bank Transfer / Wise / Revolut">
+                                    Bank Transfer / Wise / Revolut
+                                  </option>
+                                  <option value="Other Agreed Method">Other Agreed Method</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="portal-label">Transaction ID / Hash / Ref *</label>
+                                <input
+                                  type="text"
+                                  className="portal-input"
+                                  value={paymentReference}
+                                  onChange={(e) => setPaymentReference(e.target.value)}
+                                  placeholder="TXID or payment reference..."
+                                />
+                              </div>
+                            </div>
+                            <div>
+                              <label className="portal-label">
+                                Upload Payment Receipt Screenshot (Optional, max 850 KB)
+                              </label>
+                              <input type="file" accept="image/*" onChange={handleProofFile} />
+                              {proofFileName && (
+                                <div style={{ fontSize: '12px', color: '#6EE7B7', marginTop: '4px' }}>
+                                  Attached: {proofFileName}
+                                </div>
+                              )}
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={proofSubmitting}
+                              className="btn-brand-pill"
+                              style={{ justifySelf: 'start', padding: '8px 16px', fontSize: '12.5px' }}
+                            >
+                              {proofSubmitting ? 'Uploading Proof...' : 'Confirm & Send Proof'}
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -576,10 +874,175 @@ export const PortalPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tab 3: Profile Editor */}
+        {/* Tab 3: My Quotes */}
+        {tab === 'quotes' && (
+          <div className="bento-card" style={{ padding: '26px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <h2 style={{ fontSize: '22px' }}>My Technical &amp; Custom Quotes</h2>
+              <Link to="/request-quote" className="btn-brand-pill" style={{ padding: '8px 14px', fontSize: '13px' }}>
+                + Request New Quote
+              </Link>
+            </div>
+            {quotes.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)' }}>
+                No quote requests linked to {user.email} yet.
+              </p>
+            ) : (
+              <div style={{ display: 'grid', gap: '12px' }}>
+                {quotes.map((q) => (
+                  <div key={q.id} className="server-card" style={{ display: 'grid', gap: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                      <div>
+                        <strong style={{ color: 'var(--accent-bright)' }}>{q.id}</strong> —{' '}
+                        <strong>{q.category}</strong>
+                      </div>
+                      <span className="pill-badge-brand">{q.status.toUpperCase()}</span>
+                    </div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                      Budget: {q.budget || '—'} • Timeline: {q.timeline || '—'}
+                    </div>
+                    <div style={{ fontSize: '13px' }}>{q.requirements}</div>
+                    {(q.quoted_amount || q.admin_response) && (
+                      <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.3)', color: '#A7F3D0', fontSize: '13px', marginTop: '4px' }}>
+                        {q.quoted_amount && <div><strong>Quoted Price:</strong> {q.quoted_amount}</div>}
+                        {q.admin_response && <div><strong>Proposal Note:</strong> {q.admin_response}</div>}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab 4: Support Tickets */}
+        {tab === 'tickets' && (
+          <div className="grid-2" style={{ gap: '20px', alignItems: 'start' }}>
+            <div className="bento-card" style={{ padding: '24px' }}>
+              <h2 style={{ fontSize: '20px', marginBottom: '12px' }}>Open Support Ticket</h2>
+              {ticketFeedback && (
+                <div style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(16,185,129,0.14)', color: '#6EE7B7', fontSize: '13px', marginBottom: '12px' }}>
+                  {ticketFeedback}
+                </div>
+              )}
+              <form onSubmit={handleCreateTicket} style={{ display: 'grid', gap: '12px' }}>
+                <div>
+                  <label className="portal-label">Subject *</label>
+                  <input
+                    type="text"
+                    required
+                    className="portal-input"
+                    value={ticketSubject}
+                    onChange={(e) => setTicketSubject(e.target.value)}
+                    placeholder="e.g. DNS update or playlist setup"
+                  />
+                </div>
+                <div>
+                  <label className="portal-label">Priority</label>
+                  <select
+                    className="portal-input"
+                    value={ticketPriority}
+                    onChange={(e) => setTicketPriority(e.target.value)}
+                  >
+                    <option value="normal">Normal</option>
+                    <option value="high">High (Service Down / Match Day)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="portal-label">Message *</label>
+                  <textarea
+                    rows={4}
+                    required
+                    className="portal-input"
+                    value={ticketMessage}
+                    onChange={(e) => setTicketMessage(e.target.value)}
+                    placeholder="Describe your issue or order reference..."
+                  />
+                </div>
+                <button type="submit" disabled={ticketSaving} className="btn-brand-pill">
+                  {ticketSaving ? 'Sending...' : 'Submit Support Ticket'}
+                </button>
+              </form>
+            </div>
+
+            <div className="bento-card" style={{ padding: '24px' }}>
+              <h2 style={{ fontSize: '20px', marginBottom: '12px' }}>My Support Tickets</h2>
+              {tickets.length === 0 ? (
+                <p style={{ color: 'var(--text-secondary)', fontSize: '13.5px' }}>
+                  No tickets opened yet.
+                </p>
+              ) : (
+                <div style={{ display: 'grid', gap: '10px' }}>
+                  {tickets.map((t) => (
+                    <div key={t.id} className="server-card" style={{ display: 'grid', gap: '6px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                        <strong>
+                          {t.id} — {t.subject}
+                        </strong>
+                        <span className="pill-badge-brand">{t.status.toUpperCase()}</span>
+                      </div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{t.message}</div>
+                      {t.admin_reply && (
+                        <div style={{ padding: '8px 10px', borderRadius: '8px', background: 'rgba(16,185,129,0.12)', color: '#A7F3D0', fontSize: '13px' }}>
+                          <strong>Support Reply:</strong> {t.admin_reply}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Notifications */}
+        {tab === 'notifications' && (
+          <div className="bento-card" style={{ padding: '26px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+              <h2 style={{ fontSize: '22px' }}>Account Updates &amp; Provisioning Alerts</h2>
+              {unreadCount > 0 && (
+                <button type="button" onClick={handleMarkNotificationsRead} className="btn-glass">
+                  Mark All Read
+                </button>
+              )}
+            </div>
+            {notifications.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)' }}>No notifications yet.</p>
+            ) : (
+              <div style={{ display: 'grid', gap: '10px' }}>
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className="server-card"
+                    style={{
+                      borderColor: n.is_read ? undefined : 'rgba(56, 189, 248, 0.5)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                      <strong>{n.title}</strong>
+                      <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                        {new Date(n.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                      {n.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab 6: Profile Editor */}
         {tab === 'profile' && (
           <div className="bento-card" style={{ padding: '26px' }}>
-            <h2 style={{ fontSize: '22px', marginBottom: '14px' }}>My Account &amp; Contact Details</h2>
+            <h2 style={{ fontSize: '22px', marginBottom: '8px' }}>My Contact Information</h2>
+            <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)', marginBottom: '18px' }}>
+              Keep your WhatsApp, Telegram username, and device details up to date so our team can
+              contact you smoothly.
+            </p>
+
             {profileSaved && (
               <div
                 style={{
@@ -595,73 +1058,74 @@ export const PortalPage: React.FC = () => {
                 {profileSaved}
               </div>
             )}
+
             <form
               onSubmit={handleProfileSave}
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
                 gap: '14px',
               }}
             >
               <div>
-                <label style={labelStyle}>Full Name / Business Name</label>
+                <label className="portal-label">Full Name</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  style={inputStyle}
+                  className="portal-input"
                 />
               </div>
               {user.role !== 'admin' && (
                 <div>
-                  <label style={labelStyle}>Account Type</label>
+                  <label className="portal-label">Account Role</label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as Exclude<AccountRole, 'admin'>)}
-                    style={{ ...inputStyle, background: '#0B111E' }}
+                    className="portal-input"
                   >
                     <option value="user">Streaming User</option>
-                    <option value="reseller">Reseller</option>
-                    <option value="app_client">App Brand Client</option>
+                    <option value="reseller">IPTV Reseller / Restreamer</option>
+                    <option value="app_client">App Rebranding Client</option>
                     <option value="academy_student">Academy Student</option>
                   </select>
                 </div>
               )}
               <div>
-                <label style={labelStyle}>WhatsApp Number</label>
+                <label className="portal-label">WhatsApp Number</label>
                 <input
                   type="text"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  style={inputStyle}
+                  className="portal-input"
                 />
               </div>
               <div>
-                <label style={labelStyle}>Telegram Username</label>
+                <label className="portal-label">Telegram Username</label>
                 <input
                   type="text"
                   value={telegram}
                   onChange={(e) => setTelegram(e.target.value)}
-                  style={inputStyle}
+                  className="portal-input"
                 />
               </div>
               <div>
-                <label style={labelStyle}>Country / Region</label>
+                <label className="portal-label">Country / Region</label>
                 <input
                   type="text"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  style={inputStyle}
+                  className="portal-input"
                 />
               </div>
               <div>
-                <label style={labelStyle}>Primary Device</label>
+                <label className="portal-label">Primary Device</label>
                 <input
                   type="text"
                   value={device}
                   onChange={(e) => setDevice(e.target.value)}
-                  style={inputStyle}
+                  className="portal-input"
                 />
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
@@ -675,23 +1139,4 @@ export const PortalPage: React.FC = () => {
       </div>
     </section>
   );
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: '12.5px',
-  fontWeight: 600,
-  marginBottom: '6px',
-  color: 'var(--text-secondary)',
-};
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  background: 'rgba(226, 232, 240, 0.05)',
-  border: '1px solid rgba(148, 163, 184, 0.2)',
-  borderRadius: '10px',
-  padding: '11px 14px',
-  color: '#FFFFFF',
-  fontSize: '13.5px',
-  outline: 'none',
 };

@@ -13,6 +13,11 @@ export const Footer: React.FC = () => {
     { label: 'Reseller Panels', to: '/reseller-panels' },
     { label: 'Restream Services', to: '/restream' },
     { label: 'App Rebrand', to: '/app-rebrand' },
+    { label: 'Server Solutions', to: '/server-solutions' },
+    { label: 'DRM & Security', to: '/drm-solutions' },
+    { label: 'Learning Centre', to: '/learning-centre' },
+    { label: 'Request a Quote', to: '/request-quote' },
+    { label: 'Become a Reseller', to: '/reseller-apply' },
     { label: 'FAQ', to: '/faq' },
     { label: 'Contact', to: '/contact' },
   ];

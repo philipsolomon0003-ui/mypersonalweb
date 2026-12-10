@@ -50,3 +50,31 @@ export function formatOrderAlert(order) {
     .filter(Boolean)
     .join('\n');
 }
+
+export function formatQuoteAlert(q) {
+  return [
+    `🧾 NEW QUOTE REQUEST — ${q.id}`,
+    `Category: ${q.category}`,
+    `Name: ${q.customer_name} (${q.company_name || 'Individual'})`,
+    `Email: ${q.customer_email}`,
+    `Contact: ${q.contact_handle || 'N/A'}`,
+    q.timeline ? `Timeline: ${q.timeline}` : '',
+    q.budget ? `Budget: ${q.budget}` : '',
+    `Requirements: ${q.requirements}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export function formatPaymentProofAlert(order) {
+  return [
+    `💳 PAYMENT PROOF SUBMITTED — ${order.id}`,
+    `Customer: ${order.customer_name} (${order.customer_email})`,
+    `Method: ${order.payment_method}`,
+    `Reference: ${order.payment_reference}`,
+    order.payment_proof_name ? `Screenshot: ${order.payment_proof_name}` : '',
+    'Review & verify inside /admin.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}

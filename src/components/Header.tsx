@@ -162,6 +162,14 @@ export const Header: React.FC = () => {
             </a>
 
             <Link
+              to="/request-quote"
+              className="btn-glass header-cta-desktop"
+              style={{ padding: '7px 13px', fontSize: '12.5px' }}
+            >
+              {t('Get a Quote')}
+            </Link>
+
+            <Link
               to="/subscription"
               onClick={(e) => handleNavClick(e, '#subscription', '/subscription')}
               className="btn-brand-pill header-cta-desktop"
@@ -261,6 +269,25 @@ export const Header: React.FC = () => {
                   </span>
                 </Link>
               ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+              <Link
+                to="/request-quote"
+                onClick={() => setMobileOpen(false)}
+                className="btn-glass"
+                style={{ flex: '1 1 130px', padding: '9px 12px', fontSize: '12.5px' }}
+              >
+                {t('Get a Quote')}
+              </Link>
+              <Link
+                to="/learning-centre"
+                onClick={() => setMobileOpen(false)}
+                className="btn-glass"
+                style={{ flex: '1 1 130px', padding: '9px 12px', fontSize: '12.5px' }}
+              >
+                {t('Learning Centre')}
+              </Link>
             </div>
 
             <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>

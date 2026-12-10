@@ -245,6 +245,18 @@ export const RESELLER_HIGHLIGHTS = [
   'Direct Support',
 ];
 
+export interface ResellerTier {
+  credits: number;
+  priceUsd: string;
+  badge: string;
+}
+
+export const RESELLER_TIERS: ResellerTier[] = [
+  { credits: 120, priceUsd: '300', badge: 'Starter Reseller Entry' },
+  { credits: 250, priceUsd: '550', badge: 'Scaling Volume' },
+  { credits: 500, priceUsd: '1,100', badge: 'Wholesale Operator' },
+];
+
 export interface PanelItem {
   name: string;
   label: string;
@@ -793,3 +805,146 @@ export const SETUP_GUIDES: SetupGuideItem[] = [
     telegramMsg: 'Hi, I need Windows / Mac setup help.',
   },
 ];
+
+export const ORDER_PIPELINE_STEPS = [
+  {
+    step: '01',
+    title: 'Select Service or Quote',
+    description: 'Pick a Subscription, Panel, Restream, App Rebrand, or request a custom technical quote.',
+  },
+  {
+    step: '02',
+    title: 'Order Reference Created',
+    description: 'Your order is assigned a tracked reference ID inside your Client Portal with WhatsApp & Telegram sync.',
+  },
+  {
+    step: '03',
+    title: 'Submit Payment Proof',
+    description: 'Upload your manual payment receipt or transaction reference directly in your Portal for verification.',
+  },
+  {
+    step: '04',
+    title: 'Fast Provisioning',
+    description: 'Once verified by Famous Media Technologies, your credentials, panel credits, or APK build are delivered.',
+  },
+];
+
+export const SERVER_SOLUTIONS_FEATURES = [
+  {
+    tag: 'ARCHITECTURE',
+    title: 'Full IPTV Server & Panel Engineering',
+    description: 'Complete Xtream UI / XUI One main server + load balancer deployment with clean database tuning.',
+    bullets: ['Main Server + Multi-Node Load Balancers', '10Gbps Unmetered Streaming Uplinks', 'Automated Backup & Failover Sync'],
+    categoryParam: 'Full IPTV Server Deployment',
+  },
+  {
+    tag: 'CDN & EDGE',
+    title: 'Multi-Region Delivery & Anti-Freeze',
+    description: 'Low-latency edge routing across Europe, North America, and UK to keep peak match-day streams smooth.',
+    bullets: ['Geo-Routed Load Balancing', 'Hardware Transcoding / NVENC', 'Real-Time Uptime & Bitrate Monitoring'],
+    categoryParam: 'Dedicated Restream / VPS Cluster',
+  },
+];
+
+export const DRM_SOLUTIONS_FEATURES = [
+  {
+    tag: 'STREAM SECURITY',
+    title: 'Tokenization & Anti-Restream Lock',
+    description: 'Protect live channels and VOD libraries against unauthorized scraping, hotlinking, and panel leaks.',
+    bullets: ['Signed Tokenized Playback URLs', 'IP / Country & User-Agent Locking', 'Layer-7 Anti-DDoS Firewall Rules'],
+    categoryParam: 'DRM & Stream Security Engineering',
+  },
+  {
+    tag: 'APP PROTECTION',
+    title: 'Encrypted DNS & Hardened Rebrands',
+    description: 'Shield your custom APK or Smart TV player from decompilation and expose zero raw server IPs.',
+    bullets: ['Hidden Backend Portal Endpoints', 'Hardened APK Signing & Package Lock', 'Multi-DNS Failover Switching'],
+    categoryParam: 'App Rebranding & Custom Portal Setup',
+  },
+];
+
+export const QUOTE_CATEGORIES = [
+  'Full IPTV Server Deployment',
+  'Dedicated Restream / VPS Cluster',
+  'DRM & Stream Security Engineering',
+  'App Rebranding & Custom Portal Setup',
+  'Wholesale Reseller Panel Volume',
+  'Custom Smart TV App (Samsung / LG / Roku)',
+];
+
+export interface LearningGuide {
+  id: string;
+  category: 'Logo & Splash Prep' | 'Android TV Setup' | 'Smart TV Setup' | 'App Configuration' | 'Technical Guides';
+  title: string;
+  readTime: string;
+  summary: string;
+  steps: string[];
+}
+
+export const LEARNING_GUIDES: LearningGuide[] = [
+  {
+    id: 'logo-prep',
+    category: 'Logo & Splash Prep',
+    title: 'Preparing Logo & Splash Assets for $150 App Rebranding',
+    readTime: '3 min read',
+    summary: 'Follow our exact icon, banner, and background dimensions so your custom APK compiles cleanly on the first pass.',
+    steps: [
+      'Export your primary brand icon as a transparent PNG (512x512 or 1024x1024) with no cropped corners.',
+      'Provide your Android TV banner graphic at 1280x720 with centered typography.',
+      'Choose 1 primary brand accent hex colour plus your app package display name.',
+      'Upload your logo directly inside your Client Portal order or send via @Phamouxetv.',
+    ],
+  },
+  {
+    id: 'android-tv-sideload',
+    category: 'Android TV Setup',
+    title: 'Installing Rebranded APKs on Firestick & Android TV',
+    readTime: '4 min read',
+    summary: 'How end-users and resellers distribute custom branded APK files via Downloader shortcodes in under 2 minutes.',
+    steps: [
+      'Open Settings > My Fire TV > Developer Options and turn on Install Unknown Apps for Downloader.',
+      'Launch the Downloader app and enter your Famous Media APK link or numeric Downloader code.',
+      'Accept the APK installer prompt and launch your newly branded player icon.',
+      'Sign in using the customer username & password from your reseller panel.',
+    ],
+  },
+  {
+    id: 'smart-tv-ibo',
+    category: 'Smart TV Setup',
+    title: 'Linking Samsung Tizen & LG webOS Smart TVs via IBO / Smarters',
+    readTime: '4 min read',
+    summary: 'Activate and load playlists cleanly on Samsung and LG Smart TVs without extra streaming hardware.',
+    steps: [
+      'Install IBO Player Pro, IBO Glass 43, or IPTV Smarters Pro from the Samsung or LG app store.',
+      'Note the on-screen Device ID & Device Key (or select Xtream Codes API login).',
+      'Enter your Famous Media Technologies portal URL, username, and password.',
+      'Restart the TV app once to pull full EPG guide and VOD categories.',
+    ],
+  },
+  {
+    id: 'multi-dns-failover',
+    category: 'App Configuration',
+    title: 'Configuring Multi-DNS Portal Switching for Zero Downtime',
+    readTime: '5 min read',
+    summary: 'Prevent ISP throttling and maintain instant server failover by linking multiple backup portal URLs.',
+    steps: [
+      'Avoid hardcoding raw numeric IP addresses inside APK source strings.',
+      'Point primary and backup domains behind Cloudflare proxy records where supported.',
+      'Test ISP mobile data vs fiber broadband routing across target regions.',
+    ],
+  },
+  {
+    id: 'manual-payment-verification',
+    category: 'Technical Guides',
+    title: 'How Our 4-Step Order & Payment Proof Pipeline Works',
+    readTime: '2 min read',
+    summary: 'Understand how quotes, order references, manual payment receipts, and fast provisioning flow inside your Portal.',
+    steps: [
+      'Place an order or technical quote from your Portal or Request Quote page.',
+      'Complete payment via your agreed method (Binance Pay / Crypto / Wire / Transfer) and note your transaction hash or reference.',
+      'Click Submit Payment Proof inside Portal > My Orders and attach your receipt screenshot.',
+      'Receive automated Telegram + in-app notification the moment provisioning goes live.',
+    ],
+  },
+];
+

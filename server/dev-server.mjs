@@ -8,6 +8,15 @@ import catalogHandler from '../api/public/catalog.js';
 import adminUsersHandler from '../api/admin/users.js';
 import adminOrdersHandler from '../api/admin/orders.js';
 import adminSettingsHandler from '../api/admin/settings.js';
+import quotesHandler from '../api/quotes/index.js';
+import paymentSubmitHandler from '../api/payments/submit.js';
+import resellersHandler from '../api/resellers/index.js';
+import ticketsHandler from '../api/tickets/index.js';
+import notificationsHandler from '../api/notifications/index.js';
+import adminQuotesHandler from '../api/admin/quotes.js';
+import adminResellersHandler from '../api/admin/resellers.js';
+import adminTicketsHandler from '../api/admin/tickets.js';
+import adminAuditHandler from '../api/admin/audit.js';
 
 const ROUTES = {
   '/api/health': healthHandler,
@@ -16,9 +25,18 @@ const ROUTES = {
   '/api/auth/me': meHandler,
   '/api/orders': ordersHandler,
   '/api/public/catalog': catalogHandler,
+  '/api/quotes': quotesHandler,
+  '/api/payments/submit': paymentSubmitHandler,
+  '/api/resellers': resellersHandler,
+  '/api/tickets': ticketsHandler,
+  '/api/notifications': notificationsHandler,
   '/api/admin/users': adminUsersHandler,
   '/api/admin/orders': adminOrdersHandler,
   '/api/admin/settings': adminSettingsHandler,
+  '/api/admin/quotes': adminQuotesHandler,
+  '/api/admin/resellers': adminResellersHandler,
+  '/api/admin/tickets': adminTicketsHandler,
+  '/api/admin/audit': adminAuditHandler,
 };
 
 const PORT = Number(process.env.API_PORT || 3001);

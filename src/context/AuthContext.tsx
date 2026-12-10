@@ -7,6 +7,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role: AccountRole;
+  reseller_status?: 'none' | 'pending' | 'approved' | 'rejected';
   whatsapp: string;
   telegram: string;
   country: string;

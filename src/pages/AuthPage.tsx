@@ -16,8 +16,6 @@ export const AuthPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<Exclude<AccountRole, 'admin'>>('user');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [telegram, setTelegram] = useState('');
   const [country, setCountry] = useState('');
   const [device, setDevice] = useState('Amazon Firestick');
   const [error, setError] = useState('');
@@ -47,8 +45,8 @@ export const AuthPage: React.FC = () => {
           email,
           password,
           role,
-          whatsapp,
-          telegram,
+          whatsapp: '',
+          telegram: '',
           country,
           device,
         });
@@ -216,35 +214,6 @@ export const AuthPage: React.FC = () => {
 
             {mode === 'register' && (
               <>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))',
-                    gap: '12px',
-                  }}
-                >
-                  <div>
-                    <label style={labelStyle}>WhatsApp Number *</label>
-                    <input
-                      type="text"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="+1 555 123 4567"
-                      style={inputStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Telegram Username *</label>
-                    <input
-                      type="text"
-                      value={telegram}
-                      onChange={(e) => setTelegram(e.target.value)}
-                      placeholder="@yourusername"
-                      style={inputStyle}
-                    />
-                  </div>
-                </div>
-
                 <div
                   style={{
                     display: 'grid',

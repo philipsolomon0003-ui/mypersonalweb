@@ -17,7 +17,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'PUT') {
     const body = await readBody(req);
-    const updated = await saveSettings({
+    const updated = await saveSettings(me.email, {
       panel_availability: body.panel_availability,
       service_prices: body.service_prices,
     });

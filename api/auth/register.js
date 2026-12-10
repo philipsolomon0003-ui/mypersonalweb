@@ -25,11 +25,6 @@ export default async function handler(req, res) {
   if (password.length < 6) {
     return sendJson(res, 400, { error: 'Password must be at least 6 characters long.' });
   }
-  if (!whatsapp && !telegram) {
-    return sendJson(res, 400, {
-      error: 'Please enter at least your WhatsApp or Telegram username so we can contact you.',
-    });
-  }
 
   const existing = await findUserByEmail(email);
   if (existing) {

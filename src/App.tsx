@@ -7,10 +7,15 @@ import { FloatingTelegram } from './components/FloatingTelegram';
 import { HeroAndServices } from './components/sections/HeroAndServices';
 import { ContentShowcaseSections } from './components/sections/ContentShowcaseSections';
 import { PricingAndPanelsSections } from './components/sections/PricingAndPanelsSections';
+import { EnterpriseSolutionsSection } from './components/sections/EnterpriseSolutionsSection';
 import { TrustAndContactSections } from './components/sections/TrustAndContactSections';
 import { AuthPage } from './pages/AuthPage';
 import { PortalPage } from './pages/PortalPage';
 import { AdminPage } from './pages/AdminPage';
+import { QuotePage } from './pages/QuotePage';
+import { ResellerApplyPage } from './pages/ResellerApplyPage';
+import { LearningCentrePage } from './pages/LearningCentrePage';
+import { ResellerDashboardPage } from './pages/ResellerDashboardPage';
 import { TranslationProvider, useTranslation } from './context/TranslationContext';
 import { AuthProvider } from './context/AuthContext';
 
@@ -21,6 +26,13 @@ const ROUTE_TITLES: Record<string, string> = {
   '/reseller-panels': 'Reseller Panels — 120 Credits for $300 | Famous Media Technologies',
   '/restream': 'Restream Services from $150/mo | Famous Media Technologies',
   '/app-rebrand': 'App Rebrand for $150 | Famous Media Technologies',
+  '/server-solutions': 'Server & VPS Engineering | Famous Media Technologies',
+  '/drm-solutions': 'DRM & Streaming Security | Famous Media Technologies',
+  '/request-quote': 'Request a Quote | Famous Media Technologies',
+  '/reseller-apply': 'Become a Reseller | Famous Media Technologies',
+  '/learning-centre': 'Learning Centre | Famous Media Technologies',
+  '/reseller': 'Reseller Operations Hub | Famous Media Technologies',
+  '/showcase': 'Content & Channel Showcase | Famous Media Technologies',
   '/faq': 'FAQ | Famous Media Technologies',
   '/contact': 'Contact | Famous Media Technologies',
   '/login': 'Login | Famous Media Technologies',
@@ -63,6 +75,7 @@ const HomePage: React.FC = () => (
     <HeroAndServices />
     <ContentShowcaseSections />
     <PricingAndPanelsSections />
+    <EnterpriseSolutionsSection />
     <TrustAndContactSections />
   </>
 );
@@ -194,6 +207,43 @@ export const App: React.FC = () => {
                 <Route path="/register" element={<AuthPage />} />
                 <Route path="/portal" element={<PortalPage />} />
                 <Route path="/admin" element={<AdminPage />} />
+                <Route path="/request-quote" element={<QuotePage />} />
+                <Route path="/reseller-apply" element={<ResellerApplyPage />} />
+                <Route path="/learning-centre" element={<LearningCentrePage />} />
+                <Route path="/reseller" element={<ResellerDashboardPage />} />
+                <Route
+                  path="/server-solutions"
+                  element={
+                    <SubPageShell
+                      title="Full IPTV Server & VPS Engineering"
+                      subtitle="Dedicated load-balanced Xtream UI / XUI One clusters, unmetered uplinks, and custom infrastructure."
+                    >
+                      <EnterpriseSolutionsSection />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/drm-solutions"
+                  element={
+                    <SubPageShell
+                      title="DRM & Advanced Streaming Security"
+                      subtitle="Tokenized stream locks, hidden backend DNS protection, and hardened APK signing."
+                    >
+                      <EnterpriseSolutionsSection />
+                    </SubPageShell>
+                  }
+                />
+                <Route
+                  path="/showcase"
+                  element={
+                    <SubPageShell
+                      title="Content & Platform Showcase"
+                      subtitle="Explore Movies, Series, Live Sports, and multi-device streaming experiences."
+                    >
+                      <ContentShowcaseSections />
+                    </SubPageShell>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
