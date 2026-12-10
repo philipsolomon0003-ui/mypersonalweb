@@ -1,4 +1,4 @@
-import { sendJson } from './_lib/auth.js';
+import { sendJson } from '../_lib/auth.js';
 
 export default async function handler(req, res) {
   return sendJson(res, 200, {

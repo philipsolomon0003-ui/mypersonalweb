@@ -48,7 +48,9 @@ function getAdminDefaults() {
   };
 }
 
-const LOCAL_DB_PATH = path.resolve(process.cwd(), '.local-data', 'db.json');
+const LOCAL_DB_PATH = process.env.VERCEL
+  ? path.join('/tmp', 'fmt-local-data', 'db.json')
+  : path.resolve(process.cwd(), '.local-data', 'db.json');
 let pool = null;
 let pgInitialized = false;
 
