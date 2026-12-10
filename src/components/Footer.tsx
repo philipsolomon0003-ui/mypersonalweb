@@ -16,7 +16,6 @@ export const Footer: React.FC = () => {
     { label: 'Server Solutions', to: '/server-solutions' },
     { label: 'DRM & Security', to: '/drm-solutions' },
     { label: 'Learning Centre', to: '/learning-centre' },
-    { label: 'Become a Reseller', to: '/reseller-apply' },
     { label: 'FAQ', to: '/faq' },
     { label: 'Contact', to: '/contact' },
   ];
